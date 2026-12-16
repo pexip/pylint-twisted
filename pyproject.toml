@@ -15,10 +15,9 @@ classifiers = [
     'Intended Audience :: Developers',
     'Topic :: Software Development :: Quality Assurance',
     'Programming Language :: Python :: 3',
-    'Programming Language :: Python :: 3.9',
-    'Programming Language :: Python :: 3.10',
     'Programming Language :: Python :: 3.11',
     'Programming Language :: Python :: 3.12',
+    'Programming Language :: Python :: 3.13',
 ]
 packages = [
     { include = "pylint_twisted"}
@@ -33,11 +32,11 @@ requires = ["setuptools>=40.8.0", "wheel", "toml"]
 build-backend = "setuptools.build_meta"
 
 [tool.poetry.dependencies]
-python = ">=3.9,<4.0"
-astroid = ">=2.14.2"
-pylint = ">=2.16.2"
-pylint-plugin-utils = ">=0.2.1"
-Twisted = ">=22.4.0"
+python = ">=3.11,<4.0"
+astroid = ">=3.3.8"
+pylint = ">=3.3.4"
+pylint-plugin-utils = ">=0.8.2"
+Twisted = ">=26.10.0"
 
-[tool.poetry.dev-dependencies]
+[tool.poetry.group.dev.dependencies]
 pytest = ">=1.0"
