@@ -1,6 +1,7 @@
 """Brains for helping silence pylint errors/warnings from twisted"""
 
 import astroid
+from astroid import nodes
 
 from pylint.checkers import BaseChecker
 
@@ -21,7 +22,7 @@ def _is_inline_callbacks(node):
 
 
 @astroid.inference_tip
-def _infer_inline_callbacks(node: astroid.nodes.FunctionDef, context=None):
+def _infer_inline_callbacks(node: nodes.FunctionDef, context=None):
     """Infer the type of inlineCallbacks."""
     # Mock the function call to return a Deferred
     module = astroid.parse(
@@ -46,7 +47,7 @@ def {node.name}():
 
 
 astroid.MANAGER.register_transform(
-    astroid.FunctionDef, _infer_inline_callbacks, _is_inline_callbacks
+    nodes.FunctionDef, _infer_inline_callbacks, _is_inline_callbacks
 )
 
 
@@ -68,7 +69,7 @@ class DeferInlineCallbacksChecker(BaseChecker):
             for child in node.get_children():
                 # If the function node also contains a function def, ignore these as
                 # they will be checked separately
-                if isinstance(child, astroid.nodes.FunctionDef):
+                if isinstance(child, nodes.FunctionDef):
                     continue
                 yield child
                 yield from self._generate_children(child)
@@ -77,9 +78,7 @@ class DeferInlineCallbacksChecker(BaseChecker):
 
     def _produces_generator(self, node):
         """Determine whether a node produces a generator or not"""
-        return any(
-            isinstance(n, astroid.nodes.Yield) for n in self._generate_children(node)
-        )
+        return any(isinstance(n, nodes.Yield) for n in self._generate_children(node))
 
     def leave_functiondef(self, node):
         # Ignore any methods that aren't decorated with defer.inlineCallbacks
@@ -108,12 +107,12 @@ class DeferReturnValueChecker(BaseChecker):
     }
 
     def visit_call(self, node):
-        if not isinstance(node, astroid.Call):
+        if not isinstance(node, nodes.Call):
             return
         func = node.func
-        if isinstance(func, astroid.Attribute):
+        if isinstance(func, nodes.Attribute):
             func_name = func.attrname
-        elif isinstance(func, astroid.Name):
+        elif isinstance(func, nodes.Name):
             func_name = func.name
         else:
             func_name = None
@@ -159,7 +158,7 @@ def _infer_reactor_module(_module, _context=None):
 
 
 astroid.MANAGER.register_transform(
-    astroid.Module, _infer_reactor_module, _is_reactor_module
+    nodes.Module, _infer_reactor_module, _is_reactor_module
 )
 
 
