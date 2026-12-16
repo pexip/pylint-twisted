@@ -38,5 +38,5 @@ pylint = ">=2.16.2"
 pylint-plugin-utils = ">=0.2.1"
 Twisted = ">=22.4.0"
 
-[tool.poetry.dev-dependencies]
+[tool.poetry.group.dev.dependencies]
 pytest = ">=1.0"
