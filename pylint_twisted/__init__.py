@@ -124,6 +124,24 @@ class DeferReturnValueChecker(BaseChecker):
 # == Infer twisted.internet.reactor type ==
 # Because of the abhorrent twisted sys.modules hackery, pylint can't find the reactor, so
 # we're going to help.
+
+
+# Newer twisted versions declare the reactor as a type annotation in
+# twisted.internet in a TYPE_CHECKING block. Astroid resolves that before the reactor
+# module, so we end up with an Uninferable. Remove that so we can see the reactor
+# again
+def _is_internet_package(module):
+    return module.name == "twisted.internet"
+
+
+def _drop_reactor_annotation(module):
+    module.locals.pop("reactor", None)
+
+
+astroid.MANAGER.register_transform(
+    nodes.Module, _drop_reactor_annotation, _is_internet_package
+)
+
 # To find the reactor, we import the default reactor for the platform and mock install it
 # to get our hands on the actual reactor that would be used.
 # Next we use inspect to get the reactor module/class name.
